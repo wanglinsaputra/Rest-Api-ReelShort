@@ -1,25 +1,25 @@
 # Rest Api ReelShort
 
-API proxy/scraper untuk [reelshort.com](https://www.reelshort.com) — platform nonton drama China.  
-Dibangun dengan **TypeScript + Express**.
+API proxy/scraper for [reelshort.com](https://www.reelshort.com) — a Chinese drama streaming platform.  
+Built with **TypeScript + Express**.
 
 ## Stack
 
-| Lapisan | Teknologi |
+| Layer | Technology |
 |---|---|
 | Runtime | Node.js >= 18 |
 | Framework | Express |
 | HTTP Client | Axios |
-| Bahasa | TypeScript |
+| Language | TypeScript |
 | API Docs | Swagger (swagger-jsdoc + swagger-ui-express) |
 
-## Instalasi
+## Installation
 
 ```bash
 npm install
 ```
 
-## Menjalankan
+## Running
 
 ### Development (hot reload)
 
@@ -34,30 +34,30 @@ npm run build
 npm start
 ```
 
-Server jalan di `http://localhost:3000`.  
-Dokumentasi Swagger di `http://localhost:3000/docs`.
+Server runs at `http://localhost:3000`.  
+Swagger documentation at `http://localhost:3000/docs`.
 
 ## API Endpoints
 
-Semua endpoint di-prefix `/api/v1/reelshort`.
+All endpoints are prefixed with `/api/v1/reelshort`.
 
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Description |
 |--------|----------|-----------|
-| GET | `/search?keywords=...` | Step 1: Cari drama |
-| GET | `/episodes/{book_id}?filtered_title=...` | Step 2: Daftar episode |
-| GET | `/video/{book_id}/{episode_num}?filtered_title=...&chapter_id=...` | Step 3: URL video |
-| GET | `/dramadub` | Bookshelf "Drama dengan Dub" (lengkap) |
-| GET | `/newrelease` | Bookshelf "Rilis Baru" (lengkap) |
-| GET | `/recommended` | Bookshelf "Lebih Direkomendasikan" (lengkap) |
-| GET | `/health` | Cek status server |
+| GET | `/search?keywords=...` | Step 1: Search dramas |
+| GET | `/episodes/{book_id}?filtered_title=...` | Step 2: Episode list |
+| GET | `/video/{book_id}/{episode_num}?filtered_title=...&chapter_id=...` | Step 3: Video URL |
+| GET | `/dramadub` | "Dramas with Dub" bookshelf (full) |
+| GET | `/newrelease` | "New Releases" bookshelf (full) |
+| GET | `/recommended` | "More Recommended" bookshelf (full) |
+| GET | `/health` | Check server status |
 
-### Step 1 — Pencarian
+### Step 1 — Search
 
 ```
-GET /api/v1/reelshort/search?keywords={kata_kunci}
+GET /api/v1/reelshort/search?keywords={keywords}
 ```
 
-Simpan `book_id` dan `filtered_title` untuk step selanjutnya.
+Save `book_id` and `filtered_title` for the next step.
 
 **Response:**
 ```json
@@ -74,13 +74,13 @@ Simpan `book_id` dan `filtered_title` untuk step selanjutnya.
 }
 ```
 
-### Step 2 — Daftar Episode
+### Step 2 — Episode List
 
 ```
 GET /api/v1/reelshort/episodes/{book_id}?filtered_title={slug}
 ```
 
-Simpan `episode` dan `chapter_id` untuk step selanjutnya.
+Save `episode` and `chapter_id` for the next step.
 
 **Response:**
 ```json
@@ -110,7 +110,7 @@ GET /api/v1/reelshort/video/{book_id}/{episode_num}?filtered_title={slug}&chapte
 }
 ```
 
-## Contoh cURL
+## cURL Examples
 
 ```bash
 # Step 1
@@ -128,14 +128,14 @@ curl "http://localhost:3000/api/v1/reelshort/dramadub"
 
 ## Response Codes
 
-| Code | Arti |
+| Code | Meaning |
 |------|------|
 | 200 | Success |
-| 400 | Bad Request — parameter kurang |
-| 404 | Not Found — video/bookshelf tidak ditemukan |
+| 400 | Bad Request — missing parameters |
+| 404 | Not Found — video/bookshelf not found |
 | 500 | Server Error |
 
-## Struktur Proyek
+## Project Structure
 
 ```
 src/
@@ -144,7 +144,7 @@ src/
 ├── routes.ts       # Express router definitions
 └── types.ts        # TypeScript interfaces
 
-dist/               # Hasil kompilasi (otomatis)
+dist/               # Compilation output (automatic)
 package.json        # Dependencies & scripts
 tsconfig.json       # TypeScript config
 Procfile            # Heroku: node dist/index.js
@@ -152,11 +152,11 @@ README.md
 LICENSE
 ```
 
-## Catatan
+## Notes
 
-- **book_id** di bookshelf diperoleh otomatis dari internal search via `filtered_title`
-- Bookshelf endpoint panggil search di background untuk tiap buku — jangan panggil berlebihan
-- URL video format `.m3u8` (HLS streaming), perlu konversi ke `.mp4` untuk download
+- **book_id** in the bookshelf is obtained automatically from the internal search via `filtered_title`
+- Bookshelf endpoints call search in the background for each book — do not over-call them
+- Video URL format is `.m3u8` (HLS streaming), needs conversion to `.mp4` for download
 
 ## Deployment (Heroku)
 
@@ -165,21 +165,21 @@ npm run build
 git push heroku main
 ```
 
-Procfile sudah diisi `web: node dist/index.js`.
+The Procfile is already set with `web: node dist/index.js`.
 
-## Lisensi
+## License
 
 MIT
 
-## ⚠️ Peringatan Hukum
+## ⚠️ Legal Warning
 
-Gunakan API ini **dengan bijak dan bertanggung jawab**.  
-Project ini hanya untuk **tujuan edukasi dan pembelajaran**.  
-Jangan gunakan untuk:
+Use this API **wisely and responsibly**.  
+This project is for **educational and learning purposes only**.  
+Do not use it for:
 
-- Menyebarkan konten bajakan
-- Komersialisasi ilegal
-- Melanggar ToS ReelShort
-- Aktivitas yang melanggar hukum di negara kamu
+- Distributing pirated content
+- Illegal commercialization
+- Violating ReelShort's ToS
+- Activities that break the law in your country
 
-Segala risiko dan tanggung jawab ada di **pengguna sendiri**.
+All risks and responsibility lie with **the user themselves**.
