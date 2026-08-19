@@ -17,17 +17,18 @@ interface RawChapter {
 }
 
 interface RawBook {
+  book_id?: string;
   book_title: string;
   book_pic: string;
   special_desc: string;
   chapter_count: number;
-  chapter_base: RawChapter[];
+  chapter_base?: RawChapter[];
 }
 
 interface HallInfoResponse {
   pageProps: {
     fallback: {
-      '/api/video/hall/info': {
+      '/api/ms/hall/webInfo': {
         bookShelfList: {
           bookshelf_name: string;
           books: RawBook[];
@@ -177,7 +178,7 @@ class ReelShortAPI {
     try {
       const data: HallInfoResponse = await this.makeRequest(url);
       return (
-        data?.pageProps?.fallback?.['/api/video/hall/info']?.bookShelfList ??
+        data?.pageProps?.fallback?.['/api/ms/hall/webInfo']?.bookShelfList ??
         null
       );
     } catch (e) {
@@ -211,7 +212,9 @@ class ReelShortAPI {
     const bookInfos: BookInfoFull[] = [];
     for (const book of books) {
       const filteredTitle = this.filterTitle(book.book_title ?? '');
-      const bookId = await this.getBookIdFromSearch(filteredTitle);
+      const bookId =
+        book.book_id ??
+        (await this.getBookIdFromSearch(filteredTitle));
 
       bookInfos.push({
         book_title: book.book_title,
@@ -247,7 +250,10 @@ class ReelShortAPI {
     const list = await this.getRawBookshelves();
     if (!list) return { data: null, error: 'Failed to fetch bookshelf data' };
 
-    const shelf = list.find((s) => s.bookshelf_name === 'Drama dengan Dub🎧');
+    const shelf = list.find((s) =>
+      s.bookshelf_name?.replace(/\s/g, '') === 'DramaDenganDub🎧' ||
+      s.bookshelf_name?.includes('Drama dengan Dub')
+    );
     if (!shelf) {
       const avail = list.map((s) => s.bookshelf_name);
       return { data: null, error: `'Drama dengan dub' not found. Available: ${avail.join(', ')}` };
@@ -260,7 +266,11 @@ class ReelShortAPI {
     const list = await this.getRawBookshelves();
     if (!list) return { data: null, error: 'Failed to fetch bookshelf data' };
 
-    const shelf = list.find((s) => s.bookshelf_name === 'Rilis Baru💥');
+    const shelf = list.find(
+      (s) =>
+        s.bookshelf_name?.replace(/\s/g, '') === 'RilisBaru💥' ||
+        s.bookshelf_name?.includes('Rilis Baru')
+    );
     if (!shelf) {
       const avail = list.map((s) => s.bookshelf_name);
       return { data: null, error: `'Rilis Baru' not found. Available: ${avail.join(', ')}` };
